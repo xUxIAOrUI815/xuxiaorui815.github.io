@@ -81,6 +81,10 @@ buildExpired = false
   url = '/'
   weight = 10
 [[menus.main]]
+  name = 'Plan'
+  url = '/plan/'
+  weight = 15
+[[menus.main]]
   name = 'Archive'
   url = '/archives/'
   weight = 20
@@ -100,6 +104,7 @@ buildExpired = false
   name = 'FAQ'
   url = '/faq/'
   weight = 50
+
 
 [markup.highlight]
   noClasses = false

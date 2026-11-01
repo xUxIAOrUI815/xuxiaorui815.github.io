@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习计划 · 脊柱时间轴（演示）</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #26221d;
+    --ink-soft: #6d655b;
+    --ink-faint: #9c9387;
+    --line: #e7e2d8;
+    --line-strong: #cfc6b8;
+    --accent: #8a5a3b;          /* 咖啡 */
+    --accent-soft: #b9835c;
+    --done: #7a4a2b;
+    --prog: #b9835c;
+    --plan: #b6ada0;
+    --gap: #d8d0c2;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --serif: "Georgia", "Songti SC", "SimSun", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1815;
+      --ink: #ede7de;
+      --ink-soft: #b6ac9f;
+      --ink-faint: #837a6e;
+      --line: #322d26;
+      --line-strong: #4a4238;
+      --accent: #c98d63;
+      --accent-soft: #d8a277;
+      --done: #c98d63;
+      --prog: #d8a277;
+      --plan: #6d665c;
+      --gap: #3a342c;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.7; font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 64px 24px 96px; }
+
+  header.plan-head { margin-bottom: 8px; }
+  .plan-head h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; margin: 0 0 6px; letter-spacing: .5px; }
+  .plan-head .meta { color: var(--ink-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  /* —— 脊柱容器 —— */
+  .spine { position: relative; margin-top: 40px; padding-left: 28px; }
+  .spine::before {                      /* 竖线 */
+    content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px;
+    width: 1px; background: var(--line-strong);
+  }
+
+  /* —— 主题：脊柱上的里程碑 —— */
+  .theme { position: relative; margin-bottom: 44px; }
+  .theme:last-child { margin-bottom: 0; }
+  .theme > .node {                       /* 大圆点，落在竖线上 */
+    position: absolute; left: -28px; top: 8px;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent);
+  }
+  .theme > .node::after {                /* 内部咖啡点 */
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .theme-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .theme-head h2 { font-family: var(--serif); font-size: 20px; font-weight: 600; margin: 0; }
+  .theme-head .range { color: var(--ink-faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .theme-head .count { margin-left: auto; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  /* —— 步骤 —— */
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; }
+  .step { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 7px 0 7px 22px; }
+  .step::before {                        /* 水平短刻度，连到脊柱 */
+    content: ""; position: absolute; left: -21px; top: 50%;
+    width: 16px; height: 1px; background: var(--line-strong);
+  }
+  .step .dot {
+    position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--bg); border: 1.5px solid var(--plan);
+  }
+  .step.done .dot { background: var(--done); border-color: var(--done); }
+  .step.progress .dot { background: var(--bg); border-color: var(--prog); }
+  .step.progress .dot::after {           /* 进行中：半满 */
+    content: ""; position: absolute; left: 1px; right: 1px; top: 1px; height: 45%;
+    background: var(--prog); border-radius: 0 0 4px 4px;
+  }
+
+  .step .text { flex: 1; }
+  .step.done .text { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--ink-faint); }
+  .step .date { color: var(--ink-faint); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .step .note {                          /* 页边注 */
+    display: block; margin: 2px 0 0 22px;
+    color: var(--ink-faint); font-size: 13px;
+  }
+
+  /* —— 间隙标记：评估效率的提示 —— */
+  .gap {
+    display: flex; align-items: center; gap: 10px;
+    margin: 18px 0 18px 6px; color: var(--ink-faint); font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .gap::before { content: ""; height: 1px; width: 28px; background: var(--gap); }
+
+  .foot-note { margin-top: 56px; color: var(--ink-faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="plan-head">
+    <h1>学习计划</h1>
+    <div class="meta">最后更新 · 10月31日</div>
+  </header>
+
+  <div class="spine">
+
+    <section class="theme">
+      <span class="node"></span>
+      <div class="theme-head">
+        <h2>Go 后端基础</h2>
+        <span class="range">10月中 → 现在</span>
+        <span class="count">3 / 4</span>
+      </div>
+      <ul class="steps">
+        <li class="step done"><span class="dot"></span><span class="text">goroutine 与 channel</span><span class="date">10-20</span></li>
+        <li class="step done"><span class="dot"></span><span class="text">context 与并发模式</span><span class="date">10-24</span></li>
+        <li class="step progress"><span class="dot"></span><span class="text">并发模式实战</span><span class="date"></span></li>
+        <li class="step done"><span class="dot"></span><span class="text">读完《Go 并发实战》</span><span class="date">10-31</span></li>
+      </ul>
+    </section>
+
+    <div class="gap">11 天没有新记录</div>
+
+    <section class="theme">
+      <span class="node"></span>
+      <div class="theme-head">
+        <h2>RAG 与检索</h2>
+        <span class="range">10月下 → 现在</span>
+        <span class="count">1 / 3</span>
+      </div>
+      <ul class="steps">
+        <li class="step done"><span class="dot"></span><span class="text">向量存储调研</span><span class="date">10-28</span></li>
+        <li class="step progress"><span class="dot"></span><span class="text">重排实验<span class="note">先跑通 bge-reranker，再对比效果。</span></span><span class="date"></span></li>
+        <li class="step"><span class="dot"></span><span class="text">端到端评估</span><span class="date"></span></li>
+      </ul>
+    </section>
+
+    <section class="theme">
+      <span class="node"></span>
+      <div class="theme-head">
+        <h2>写作与表达</h2>
+        <span class="range">长期</span>
+        <span class="count">1 / 2</span>
+      </div>
+      <ul class="steps">
+        <li class="step done"><span class="dot"></span><span class="text">博客上线并跑通发布</span><span class="date">10-17</span></li>
+        <li class="step"><span class="dot"></span><span class="text">结构化表达</span><span class="date"></span></li>
+      </ul>
+    </section>
+
+  </div>
+
+  <p class="foot-note">这是设计演示，尚未接入站点。日期、进度均为示例数据。</p>
+
+</div>
+</body>
+</html>

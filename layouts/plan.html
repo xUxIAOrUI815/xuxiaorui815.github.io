@@ -1,0 +1,13 @@
+{{- define "main" }}
+<article class="post-single">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+    <div class="plan-lastmod" data-plan-lastmod></div>
+  </header>
+  <div class="post-content plan-content" data-plan>
+    {{ .Content }}
+  </div>
+</article>
+{{- $js := resources.Get "js/plan.mjs" | js.Build (dict "targetPath" "assets/js/plan.js" "target" "es2018") | resources.Minify | fingerprint -}}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}

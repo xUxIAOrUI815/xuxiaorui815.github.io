@@ -1,0 +1,56 @@
+/* Vertical "spine" study plan — scoped to the Plan page. */
+
+:root { --plan-accent: #8a5a3b; --plan-accent-soft: #b9835c; }
+[data-theme="dark"] { --plan-accent: #c98d63; --plan-accent-soft: #d8a277; }
+
+.plan-lastmod { color: var(--secondary); font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.plan-lastmod:empty { display: none; }
+
+.plan-spine { position: relative; padding-left: 28px; }
+.plan-spine::before {
+  content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px;
+  width: 1px; background: var(--tertiary);
+}
+
+.plan-theme { position: relative; margin-bottom: 40px; }
+.plan-theme:last-child { margin-bottom: 0; }
+
+.plan-node {
+  position: absolute; left: -28px; top: 8px;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--theme); border: 2px solid var(--plan-accent);
+}
+.plan-node::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: var(--plan-accent);
+}
+
+.plan-theme-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.plan-theme-name { font-size: 20px; font-weight: 600; margin: 0; color: var(--primary); }
+.plan-range { color: var(--secondary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.plan-count { margin-left: auto; color: var(--secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.plan-steps { list-style: none; margin: 10px 0 0; padding: 0; }
+.plan-step {
+  position: relative; display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: 0 12px; padding: 7px 0 7px 22px; list-style: none;
+}
+.plan-step::before {
+  content: ""; position: absolute; left: -21px; top: 50%;
+  width: 16px; height: 1px; background: var(--tertiary);
+}
+.plan-dot {
+  position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--theme); border: 1.5px solid var(--plan-accent-soft);
+}
+.plan-step.done .plan-dot { background: var(--plan-accent); border-color: var(--plan-accent); }
+.plan-step.progress .plan-dot::after {
+  content: ""; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 45%;
+  background: var(--plan-accent-soft); border-radius: 0 0 4px 4px;
+}
+
+.plan-text { flex: 1; color: var(--content); }
+.plan-step.done .plan-text { color: var(--secondary); text-decoration: line-through; text-decoration-color: var(--tertiary); }
+.plan-date { color: var(--secondary); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-note { flex-basis: 100%; margin-left: 22px; color: var(--secondary); font-size: 13px; }
