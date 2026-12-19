@@ -2,7 +2,7 @@
 
 [![Build and deploy blog](https://github.com/xUxIAOrUI815/xuxiaorui815.github.io/actions/workflows/pages.yaml/badge.svg)](https://github.com/xUxIAOrUI815/xuxiaorui815.github.io/actions/workflows/pages.yaml)
 
-Xiaorui Xu 的个人博客。使用 **Hugo + PaperMod + GitHub Pages**，页面结构参考 [Lilian Weng 的 Lil’Log](https://lilianweng.github.io/)。
+Xiaorui Xu 的个人博客，使用 **Hugo + PaperMod + GitHub Pages**。首页以对话串起自我介绍和文章，文章仍有独立的阅读页。
 
 - 网站：<https://xuxiaorui815.github.io/>
 - 内容：`content/posts/`
@@ -45,6 +45,12 @@ node --test scripts/test_reading_progress.mjs
 - `main`：发布分支。
 - `feat/blog-bootstrap`：初始搭建分支，首次发布与 `main` 指向同一个提交。
 - 后续改动使用短期功能分支，合并到 `main` 后发布。
+
+## 对话首页
+
+桌面端左侧为固定目录，手机端用横向话题栏。对话顺序和文案在 `data/chat.toml`，头像在 `assets/brand/avatar.jpg`，姓名和邮箱来自 `content/about.md`。输入框只准备邮件草稿，访客在本机邮件应用中确认发送。
+
+Hugo 用 `layouts/home.html` 和 `layouts/_partials/chat/` 生成首页，样式和交互分别在 `assets/css/chat.css` 和 `assets/js/chat.js`。首页展示最近两篇文章，点击卡片后按需读取文章原页。阅读弹窗里的标题可以打开原页。关闭 JavaScript 时，卡片、栏目和邮箱链接仍然可用。
 
 ## 第一版内容与来源
 

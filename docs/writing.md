@@ -20,13 +20,16 @@ slug = 'my-first-post'
 draft = true
 tags = ['学习笔记']
 description = '用于搜索引擎和分享的一句话介绍。'
-summary = '显示在首页文章列表里的摘要。'
+summary = '显示在文章列表和搜索结果里的摘要。'
+# chatCover = 'cover.jpg'
 +++
 ```
 
 正文写在第二个 `+++` 后面。图片使用 `![图片说明](diagram.png)` 引用。
 
-`slug` 决定文章地址，例如 `/posts/my-first-post/`。发布后尽量不再改动，避免旧链接失效。
+`slug` 决定文章地址，例如 `/posts/my-first-post/`。每篇文章的地址必须唯一，发布后尽量不再改动，避免旧链接失效。
+
+首页自动展示最新两篇文章。需要在对话卡片里显示封面时，把图片放到文章目录下，取消 `chatCover` 前的注释并填入文件名。未指定封面的文章会显示咖啡杯图标。
 
 ## 2. 本地预览
 
@@ -58,7 +61,10 @@ gh workflow run pages.yaml --ref main
 
 | 要修改什么 | 文件 |
 | --- | --- |
-| 名字、介绍、GitHub / CSDN / RSS 链接、菜单 | `hugo.toml` |
+| 站名、GitHub / CSDN 链接、菜单 | `hugo.toml` |
+| 首页侧栏、对话和实习章节链接 | `data/chat.toml` |
+| 姓名和联系邮箱 | `content/about.md` |
+| 对话首页布局和交互 | `layouts/home.html`、`assets/css/chat.css`、`assets/js/chat.js` |
 | 字体、间距、颜色 | `assets/css/extended/blog.css` |
 | FAQ | `content/faq.md` |
 | 文章元信息展示 | `layouts/_partials/post_meta.html` |

@@ -1,0 +1,51 @@
+# Sidebar and conversation order. Each id also identifies a shareable section.
+[[topics]]
+id = "intro"
+icon = "user"
+label = "关于我"
+question = "嗨，可以认识一下你吗？"
+replies = [
+  "Hi，我是 Xiaorui，也可以叫我 Ruii",
+  "我在读计算机科学，平时用 Go 和 Python 写后端。\n最近在探索 RAG、Agent 工作流和开发者工具。"
+]
+
+[[topics]]
+id = "recent"
+icon = "book"
+label = "最近的文章"
+question = "最近写了些什么？"
+
+[[topics]]
+id = "work"
+icon = "workcase"
+label = "实习经历"
+question = "实习的时候在做什么？"
+replies = [
+  "在蚂蚁实习，方向从业务 Agent 开发转到了可观测和 Agent 基建。",
+  "那段时间对学习和成长有不少疑问，我把它们写进了《2026-苦夏》。"
+]
+article = "posts/quick-status"
+chapter = "工作"
+
+[[topics]]
+id = "topics"
+icon = "tag"
+label = "按标签浏览"
+question = "可以按主题看吗？"
+replies = ["可以，点标签就能看到相关文章。"]
+
+[[topics]]
+id = "blog"
+icon = "askicon"
+label = "关于博客"
+question = "为什么叫 Ruii’s Margins？"
+replies = [
+  "Ruii 是 Rui 的一个小变体，Margins 意为“页边”。",
+  "这里像一本持续写下去的页边笔记，记录阅读、代码与学习中的思考。"
+]
+
+[[topics]]
+id = "contact"
+icon = "mail"
+label = "联系我"
+question = "怎么联系你？"
