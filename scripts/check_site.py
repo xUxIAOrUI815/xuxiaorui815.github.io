@@ -54,6 +54,15 @@ def main():
             errors.append("index.html: recent posts must link to articles in the catalog")
         if len(home.catalog) != len(set(home.catalog)):
             errors.append("index.html: duplicate article URLs, check post slugs")
+    studio = ROOT / "studio/index.html"
+    if studio in pages:
+        if not home or not any(urlsplit(link).path == "/studio/" for link in home.links):
+            errors.append("index.html: missing writing studio entry")
+        catalog = json.loads((ROOT / "studio/published.json").read_text(encoding="utf-8"))
+        for post in catalog:
+            path = ROOT / unquote(urlsplit(post["url"]).path).lstrip("/") / "index.html"
+            if not post["id"] or path not in pages or not pages[path].has_article_body:
+                errors.append(f"Invalid writing studio entry: {post['url']}")
     checked = 0
     for source, page in pages.items():
         relative = source.relative_to(ROOT).as_posix()

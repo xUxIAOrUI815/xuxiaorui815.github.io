@@ -16,6 +16,12 @@
   {{- $email := (index (where $profile.links "name" "Email") 0).url -}}
   {{- $avatar := resources.Get "brand/avatar.jpg" | fingerprint -}}
   {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- /* Only published post metadata is needed before connecting to GitHub. */ -}}
+  {{- $catalog := slice -}}
+  {{- range where $posts "Draft" false -}}
+    {{- $catalog = $catalog | append (dict "id" (path.Base (strings.TrimSuffix "/" .File.Dir)) "title" .Title "url" .RelPermalink "tags" .Params.tags "date" .Date) -}}
+  {{- end -}}
+  {{- $studioIndex := (resources.FromString "studio/published.json" ($catalog | jsonify)).RelPermalink -}}
   {{- $rss := (site.Home.OutputFormats.Get "rss").RelPermalink -}}
   {{- $tags := site.Taxonomies.tags.ByCount -}}
   {{ partial "chat/icons.html" . }}
@@ -99,6 +105,7 @@
       <footer class="footer">
         © {{ now.Year }} <a href="#top">{{ site.Title }}</a>　·　
         <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> &amp; <a href="https://github.com/adityatelange/hugo-PaperMod/" target="_blank" rel="noopener">PaperMod</a>
+        {{- if os.FileExists "static/studio/index.html" }}　·　<a href="{{ "studio/" | relURL }}">写作</a>{{ end }}
       </footer>
     </div>
   </main>
