@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}" data-theme="{{ site.Params.defaultTheme }}">
+<head>
+  {{ partial "head.html" . }}
+  {{- with resources.Get "css/chat.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+  {{- with resources.Get "js/chat.js" | js.Build (dict "targetPath" "assets/js/chat.js" "target" "es2020" "minify" true) | fingerprint }}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}
+  <noscript><style>.js-only, .compose-wrap {display:none!important} .nav {display:flex; flex-wrap:wrap} #site {position:static; height:auto} .top {flex-wrap:wrap; padding:12px 0}</style></noscript>
+</head>
+<body id="top">
+  {{- $about := site.GetPage "about" -}}
+  {{- $profile := $about.Params.profile -}}
+  {{- $email := (index (where $profile.links "name" "Email") 0).url -}}
+  {{- $avatar := resources.Get "brand/avatar.jpg" | fingerprint -}}
+  {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- /* Only published post metadata is needed before connecting to GitHub. */ -}}
+  {{- $catalog := slice -}}
+  {{- range where $posts "Draft" false -}}
+    {{- $catalog = $catalog | append (dict "id" (path.Base (strings.TrimSuffix "/" .File.Dir)) "title" .Title "url" .RelPermalink "tags" .Params.tags "date" .Date) -}}
+  {{- end -}}
+  {{- $studioIndex := (resources.FromString "studio/published.json" ($catalog | jsonify)).RelPermalink -}}
+  {{- $rss := (site.Home.OutputFormats.Get "rss").RelPermalink -}}
+  {{- $tags := site.Taxonomies.tags.ByCount -}}
+  {{ partial "chat/icons.html" . }}
+  <header id="site">
+    <div class="top row">
+      <a class="wordmark" href="#top" aria-label="{{ site.Title }} · 回到顶部">
+        {{- partial "chat/icon.html" "cup" -}}{{ partial "wordmark.html" site.Title -}}
+      </a>
+      <nav class="nav" aria-label="博客导航">
+        {{- range site.Menus.main }}
+          {{- if ne .Name "Search" }}
+          <a href="{{ .URL | relLangURL }}" data-panel="{{ lower .Name }}">{{ .Name }}</a>
+          {{- end }}
+        {{- end }}
+      </nav>
+      <div class="navicons">
+        <a class="ico" data-panel="search" href="{{ "search/" | relURL }}" title="搜索文章 (⌘ K)" aria-label="搜索文章">{{ partial "chat/icon.html" "magnify" }}</a>
+        <button class="ico js-only" id="theme" aria-label="切换深浅色模式" accesskey="t">{{ partial "chat/icon.html" "moon" }}{{ partial "chat/icon.html" "sun" }}</button>
+        <button class="ico js-only" id="burger" data-panel="nav" aria-label="打开导航">{{ partial "chat/icon.html" "hamb" }}</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside class="side">
+      <div class="profile">
+        <a class="portrait" href="{{ $about.RelPermalink }}" data-panel="about">
+          <img src="{{ $avatar.RelPermalink }}" width="82" height="82" alt="了解 {{ $profile.fullname }}">
+          <svg class="doodle" viewBox="0 0 32 28" aria-hidden="true"><path d="M4 13Q5 8 5 4 M11 16Q17 8 20 7 M16 23Q22 21 27 22"/></svg>
+        </a>
+        <h1><a href="{{ $about.RelPermalink }}" data-panel="about">{{ $profile.fullname }}{{ partial "chat/icon.html" "right" }}</a></h1>
+      </div>
+      <nav id="topicnav" aria-label="对话目录">
+        {{- range hugo.Data.chat.topics }}
+        <a href="#{{ .id }}">{{ partial "chat/icon.html" .icon }}{{ .label }}</a>
+        {{- end }}
+      </nav>
+    </aside>
+    <div id="thread">
+      <div id="turns" aria-label="和 Xiaorui 的对话">
+        {{- range $topic := hugo.Data.chat.topics }}
+        <section id="{{ .id }}" class="exchange" aria-label="{{ .label }}">
+          <h2 class="bubble out">{{ .question }}</h2>
+          {{- range $i, $reply := .replies }}
+          <p class="bubble{{ if eq (add $i 1) (len $topic.replies) }} last{{ end }}">
+            {{- range $j, $line := split $reply "\n" }}{{ if $j }}<br class="optional">{{ end }}{{ $line }}{{ end -}}
+            {{- if and (eq $topic.id "intro") (eq $i 0) }} <span class="wave">👋</span>{{ end -}}
+          </p>
+          {{- end }}
+          {{- if eq .id "intro" }}
+            {{ partial "chat/social.html" (dict) }}
+          {{- else if eq .id "recent" }}
+            {{- range first 2 (where $posts "Params.hiddenInHomeList" "ne" true) }}{{ partial "chat/card.html" . }}{{ end }}
+            <div class="links">
+              <a class="textlink" href="{{ "archives/" | relURL }}" data-panel="archive">{{ partial "chat/icon.html" "box" }}文章归档</a>
+              <a class="textlink" href="{{ "search/" | relURL }}" data-panel="search">{{ partial "chat/icon.html" "magnify" }}搜索文章</a>
+            </div>
+          {{- else if eq .id "work" }}
+            {{- with site.GetPage .article }}
+            <div class="links">
+              <a class="textlink" href="{{ .RelPermalink }}#{{ $topic.chapter | anchorize }}" data-read>{{ partial "chat/icon.html" "book" }}读「{{ $topic.chapter }}」这一节</a>
+            </div>
+            {{- end }}
+          {{- else if eq .id "topics" }}
+            <div class="chips">{{ partial "chat/tags.html" $tags }}</div>
+          {{- else if eq .id "blog" }}
+            <div class="links">
+              <a class="textlink" href="{{ "faq/" | relURL }}" data-panel="faq">{{ partial "chat/icon.html" "askicon" }}更多常见问题</a>
+              <a class="textlink" href="{{ $rss }}" data-panel="rss">{{ partial "chat/icon.html" "rss" }}订阅更新</a>
+            </div>
+          {{- else if eq .id "contact" }}
+            <p class="bubble">可以写信给我，邮箱是 <a id="email" href="{{ $email }}">{{ strings.TrimPrefix "mailto:" $email }}</a>。</p>
+            <p class="bubble last js-only">在下方写好内容，点一下箭头，就可以去邮箱发送了。</p>
+            <div class="links">
+              <a class="textlink" href="{{ $email }}" data-panel="write">{{ partial "chat/icon.html" "mail" }}写邮件</a>
+              <button class="textlink js-only" data-copy="email">复制邮箱</button>
+            </div>
+          {{- end }}
+        </section>
+        {{- end }}
+      </div>
+      <footer class="footer">
+        © {{ now.Year }} <a href="#top">{{ site.Title }}</a>　·　
+        <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> &amp; <a href="https://github.com/adityatelange/hugo-PaperMod/" target="_blank" rel="noopener">PaperMod</a>
+        {{- if os.FileExists "static/studio/index.html" }}　·　<a href="{{ "studio/" | relURL }}">写作</a>{{ end }}
+      </footer>
+    </div>
+  </main>
+  {{ partial "chat/panels.html" (dict "about" $about "email" $email "avatar" $avatar "tags" $tags "posts" $posts "rss" $rss) }}
+</body>
+</html>

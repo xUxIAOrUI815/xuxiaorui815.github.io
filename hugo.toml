@@ -44,10 +44,6 @@ buildExpired = false
   hideSummary = false
   disableSpecial1stPost = true
 
-  [params.homeInfoParams]
-    Title = '👋 Welcome to **Ruii’s** Margins'
-    Content = 'Hi, this is Xiaorui. 这里记录我的软件工程、AI 与学习笔记。'
-
   [[params.socialIcons]]
     name = 'github'
     title = 'GitHub'
@@ -78,7 +74,7 @@ buildExpired = false
 
 [[menus.main]]
   name = 'Posts'
-  url = '/'
+  url = '/posts/'
   weight = 10
 [[menus.main]]
   name = 'Archive'

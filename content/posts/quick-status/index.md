@@ -3,6 +3,7 @@ title = '2026-苦夏'
 date = 2026-10-31T09:00:00+08:00
 slug = 'hello-world'
 draft = false
+chatCover = '0ac11d119d92d11f86b56a698e03364c.png'
 tags = ['博客', '记录']
 description = '漫长的夏季'
 summary = '日常角-工作-生活-我的规划'

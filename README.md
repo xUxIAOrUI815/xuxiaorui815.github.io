@@ -2,7 +2,7 @@
 
 [![Build and deploy blog](https://github.com/xUxIAOrUI815/xuxiaorui815.github.io/actions/workflows/pages.yaml/badge.svg)](https://github.com/xUxIAOrUI815/xuxiaorui815.github.io/actions/workflows/pages.yaml)
 
-Xiaorui Xu 的个人博客。使用 **Hugo + PaperMod + GitHub Pages**，页面结构参考 [Lilian Weng 的 Lil’Log](https://lilianweng.github.io/)。
+Xiaorui Xu 的个人博客，使用 **Hugo + PaperMod + GitHub Pages**。首页以对话串起自我介绍和文章，文章仍有独立的阅读页。
 
 - 网站：<https://xuxiaorui815.github.io/>
 - 内容：`content/posts/`
@@ -12,11 +12,13 @@ Xiaorui Xu 的个人博客。使用 **Hugo + PaperMod + GitHub Pages**，页面�
 
 ## 本地预览
 
-安装 [Hugo Extended 0.168.0](https://github.com/gohugoio/hugo/releases/tag/v0.168.0)，然后运行：
+安装 [Hugo Extended 0.168.0](https://github.com/gohugoio/hugo/releases/tag/v0.168.0) 和 Node.js 24，然后运行：
 
 ```sh
 git clone --recurse-submodules https://github.com/xUxIAOrUI815/xuxiaorui815.github.io.git
 cd xuxiaorui815.github.io
+npm ci --ignore-scripts
+npm run build
 hugo server -D
 ```
 
@@ -28,17 +30,26 @@ hugo server -D
 .\scripts\preview.ps1
 ```
 
+## 浏览器写作
+
+首页页脚「写作」进入 `/studio/`。不登录即可使用 Milkdown、Markdown 源码、预览和 IndexedDB 本机草稿。连接 GitHub 后可编辑旧文、同步公开仓库草稿、查看历史、发布并跟踪 Pages 部署。详见[写作与发布指南](docs/writing.md)。
+
+写作台源码在 `studio/`，Vite 将纯静态资源生成至 `static/studio/`，只在写作页加载。修改写作台后重新运行 `npm run build`。仅用 Hugo 仍可预览博客正文。
+
 ## 构建与验证
 
 ```sh
+npm ci --ignore-scripts
+npm test
+npm run build
 hugo --gc --minify --environment production
 python scripts/check_site.py
 node --test scripts/test_reading_progress.mjs
 ```
 
-`public/` 为生成文件，不提交到 Git。GitHub Actions 对分支推送和 PR 执行构建与链接检查；只有 `main` 会部署。Pages 的发布来源应为 **GitHub Actions**。
+`public/` 为生成文件，不提交到 Git。GitHub Actions 对分支推送和 PR 执行构建与链接检查，仅修改 `drafts/**` 的推送会跳过构建。只有 `main` 会部署。Pages 的发布来源应为 **GitHub Actions**。
 
-首版已部署成功，但本次未观察到 Git 推送自动触发运行；原因尚未确定。当前可用 `gh workflow run pages.yaml --ref main` 手动发布，详见[验证记录](docs/validation.md)。
+写作台按发布提交的 SHA 跟踪 Actions。提交成功和部署成功分开显示。[首版验证记录](docs/validation.md)保留了早期手动发布过程。
 
 ## 分支
 
@@ -46,11 +57,17 @@ node --test scripts/test_reading_progress.mjs
 - `feat/blog-bootstrap`：初始搭建分支，首次发布与 `main` 指向同一个提交。
 - 后续改动使用短期功能分支，合并到 `main` 后发布。
 
+## 对话首页
+
+桌面端左侧为固定目录，手机端用横向话题栏。对话顺序和文案在 `data/chat.toml`，头像在 `assets/brand/avatar.jpg`，姓名和邮箱来自 `content/about.md`。输入框只准备邮件草稿，访客在本机邮件应用中确认发送。
+
+Hugo 用 `layouts/home.html` 和 `layouts/_partials/chat/` 生成首页，样式和交互分别在 `assets/css/chat.css` 和 `assets/js/chat.js`。首页展示最近两篇文章，点击卡片后按需读取文章原页。阅读弹窗里的标题可以打开原页。关闭 JavaScript 时，卡片、栏目和邮箱链接仍然可用。
+
 ## 第一版内容与来源
 
 首页、归档、搜索、标签、About、FAQ、文章目录、代码复制、RSS、深浅色模式和移动端布局均已配置。开站说明与排版示例是本站新写的内容，没有复制 Lilian Weng 的文章或个人资料。
 
-PaperMod 通过 Git 子模块固定版本，保留其 [MIT 许可证](themes/PaperMod/LICENSE)。本站的少量样式覆盖位于 `assets/css/extended/`，不直接修改主题。首页依次提供 GitHub、[CSDN 主页](https://blog.csdn.net/KRADDDD?type=blog)与 [RSS 订阅](https://xuxiaorui815.github.io/index.xml)入口；About 页面另提供邮箱链接，独立浏览器写作入口尚未配置。
+PaperMod 通过 Git 子模块固定版本，保留其 [MIT 许可证](themes/PaperMod/LICENSE)。本站的少量样式覆盖位于 `assets/css/extended/`，不直接修改主题。首页依次提供 GitHub、[CSDN 主页](https://blog.csdn.net/KRADDDD?type=blog)与 [RSS 订阅](https://xuxiaorui815.github.io/index.xml)入口；About 页面另提供邮箱链接。
 
 ## About 页面
 

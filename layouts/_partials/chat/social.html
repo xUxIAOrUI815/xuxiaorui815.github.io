@@ -1,0 +1,14 @@
+<div class="actions">
+  {{- range site.Params.socialIcons }}
+    {{- if eq .name "rss" }}
+      <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}" data-panel="rss">{{ partial "chat/icon.html" "rss" }}RSS</a>
+    {{- else }}
+      <a href="{{ .url }}" target="_blank" rel="noopener noreferrer me">
+        {{- if eq .name "github" }}{{ partial "chat/icon.html" "git" }}GitHub
+        {{- else if eq .name "csdn" }}CSDN {{ partial "chat/icon.html" "ext" }}
+        {{- else }}{{ .title }}{{ end -}}
+      </a>
+    {{- end }}
+  {{- end }}
+  {{- with .email }}<a href="{{ . }}" data-panel="write">{{ partial "chat/icon.html" "mail" }}Email</a>{{ end }}
+</div>

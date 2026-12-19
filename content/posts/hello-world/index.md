@@ -1,7 +1,7 @@
 +++
 title = '你好，世界：从这里开始记录'
 date = 2026-10-16T09:00:00+08:00
-slug = 'hello-world'
+slug = 'welcome'
 draft = false
 tags = ['博客', '学习笔记']
 description = 'Ruii’s Margins 的开站说明：先搭好一个安静、清晰的写作空间，再慢慢积累内容。'

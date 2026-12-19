@@ -1,0 +1,126 @@
+<div class="compose-wrap">
+  <form class="footbar" id="compose">
+    <nav id="menu" aria-label="快捷操作" hidden>
+      <a href="{{ "posts/" | relURL }}" data-panel="posts">{{ partial "chat/icon.html" "book" }}文章</a>
+      <a href="{{ "archives/" | relURL }}" data-panel="archive">{{ partial "chat/icon.html" "box" }}归档</a>
+      <a href="{{ "tags/" | relURL }}" data-panel="tags">{{ partial "chat/icon.html" "tag" }}标签</a>
+      <a href="{{ "search/" | relURL }}" data-panel="search">{{ partial "chat/icon.html" "magnify" }}搜索</a>
+      <a href="{{ .about.RelPermalink }}" data-panel="about">{{ partial "chat/icon.html" "user" }}关于我</a>
+      <a href="{{ "faq/" | relURL }}" data-panel="faq">{{ partial "chat/icon.html" "askicon" }}常见问题</a>
+      <a href="{{ .rss }}" data-panel="rss">{{ partial "chat/icon.html" "rss" }}RSS 订阅</a>
+      <a href="{{ .email }}" data-panel="write">{{ partial "chat/icon.html" "mail" }}写邮件</a>
+    </nav>
+    <button class="ico plus" type="button" aria-label="快捷操作" aria-controls="menu" aria-expanded="false">{{ partial "chat/icon.html" "add" }}</button>
+    <div class="composer">
+      <textarea id="draft" aria-label="给 Xiaorui 写邮件" placeholder="给 Xiaorui 写封邮件…" rows="1" maxlength="3500"></textarea>
+      <button type="submit" class="ico send" aria-label="准备邮件" title="准备邮件 (Enter)">{{ partial "chat/icon.html" "upArrow" }}</button>
+    </div>
+  </form>
+  <a href="#top" id="up" class="ico" aria-label="回到顶部" hidden>{{ partial "chat/icon.html" "upArrow" }}</a>
+</div>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <div class="deck">
+    <button class="ico" id="prevPanel" aria-label="返回" hidden>{{ partial "chat/icon.html" "left" }}</button>
+    <h2 id="panelTitle"></h2>
+    <div class="progress" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <clipPath id="liquid"><path d="M6 8H16V12A5 5 0 0 1 6 12Z"/></clipPath>
+        <rect clip-path="url(#liquid)" id="fill" y="8" x="6" width="10" height="10" stroke="none" fill="currentColor"/>
+        <use href="#cup"/>
+      </svg><span></span>
+    </div>
+    <button class="ico" id="closePanel" aria-label="关闭">{{ partial "chat/icon.html" "cross" }}</button>
+  </div>
+  <div id="progressbar" hidden></div>
+  <div id="inside" tabindex="-1"></div>
+</dialog>
+<dialog id="viewer" aria-label="查看大图">
+  <button class="ico" aria-label="关闭大图">{{ partial "chat/icon.html" "cross" }}</button><img alt="">
+</dialog>
+<div class="notice" role="status" aria-live="polite"></div>
+
+<template id="about-panel" data-title="关于我">
+  <div class="bio">
+    <div class="row">
+      <img src="{{ .avatar.RelPermalink }}" alt="">
+      {{- with .about.Params.profile }}
+      <div><h3>{{ .name }} <small>{{ .fullname }}</small></h3><div class="filemeta">{{ .location }}<i></i>{{ .tagline }}</div></div>
+      {{- end }}
+    </div>
+    {{ .about.Content }}
+    {{ partial "chat/social.html" (dict "email" .email) }}
+    <div class="facts">
+      {{- range $heading := slice (slice "education" "教育经历") (slice "experience" "组织与经历") (slice "interests" "正在探索") }}
+        {{- with index $.about.Params (index $heading 0) }}
+          <h3>{{ index $heading 1 }}</h3>
+          {{- range . }}
+          <p><b>{{ .title }}</b>{{ with .period }} · {{ . }}{{ end }}　{{ .detail }}</p>
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    </div>
+  </div>
+</template>
+<template id="faq-panel" data-title="常见问题">
+  <div class="faq">{{ (site.GetPage "faq").Content }}</div>
+</template>
+<template id="rss-panel" data-title="RSS 订阅">
+  <div class="sub">
+    <h3>订阅 {{ site.Title }}</h3>
+    <p>把下面的地址添加到你的 RSS 阅读器，就能收到新文章。</p>
+    <div class="copybox"><span id="feed">{{ .rss | absURL }}</span><button data-copy="feed">复制地址</button></div>
+    <a href="{{ .rss }}" target="_blank" rel="noopener">打开 RSS 订阅源 ↗</a>
+  </div>
+</template>
+<template id="write-panel" data-title="给 Xiaorui 写邮件">
+  <section class="mail">
+    <div class="copybox"><span>收件人　{{ strings.TrimPrefix "mailto:" .email }}</span><button data-copy="email">复制邮箱</button></div>
+    <textarea id="letter" maxlength="3500" aria-label="邮件正文" placeholder="想和 Xiaorui 聊点什么？"></textarea>
+    <div class="row">
+      <button data-copy="letter" class="secondary">复制正文</button>
+      <a class="primary" id="mailto">{{ partial "chat/icon.html" "mail" }}打开邮箱</a>
+    </div>
+    <p class="note">将带着正文打开默认邮件应用，由你确认发送。没有配置邮件应用时，可以复制邮箱和正文。</p>
+  </section>
+</template>
+
+{{/* One catalog serves all four views. Full text is fetched only when searching or reading. */}}
+<template id="posts-panel" data-title="全部文章">
+  {{- range .posts.GroupByDate "2006" }}
+    <h3 class="archive-date">{{ .Key }}</h3>
+    {{- range .Pages.GroupByDate "1" }}
+      <div class="archive-date label">{{ .Key }} 月 · {{ len .Pages }} 篇</div>
+      {{- range .Pages }}
+        {{- $terms := slice }}
+        {{- range .GetTerms "tags" }}{{ $terms = $terms | append .RelPermalink }}{{ end }}
+        <a href="{{ .RelPermalink }}" class="rowbutton" data-read data-tags="{{ delimit $terms " " }}">
+          <time class="archive-date">{{ .Date.Format "01.02" }}</time>
+          <span><b>{{ .Title }}</b>{{ partial "chat/meta.html" . }}<span class="excerpt">{{ .Summary | plainify }}</span></span>
+          {{ partial "chat/icon.html" "right" }}
+        </a>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+</template>
+<template id="archive-panel" data-title="文章归档"></template>
+<template id="tags-panel" data-title="标签">
+  <div class="chips">
+    <a class="chip" data-panel="tags" href="{{ "tags/" | relURL }}">全部 <small>{{ len .posts }}</small></a>
+    {{ partial "chat/tags.html" .tags }}
+  </div>
+  <div class="label" aria-live="polite"></div>
+</template>
+<template id="search-panel" data-title="搜索文章">
+  <label class="lookup">{{ partial "chat/icon.html" "magnify" }}
+    <input id="query" type="search" maxlength="64" autocomplete="off" aria-label="搜标题、正文或标签" placeholder="搜标题、正文或标签…" data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}">
+  </label>
+  <div class="label" aria-live="polite"></div>
+</template>
+<template id="nav-panel" data-title="{{ site.Title }}"></template>
+<template id="read-panel" data-title="文章">
+  <article class="prose" data-author="{{ site.Params.author }}">
+    <header><h1><a title="打开文章原页"></a></h1></header>
+    <div class="reader-body"><p role="status">正在打开文章…</p></div>
+    <footer><div class="chips"></div></footer>
+  </article>
+</template>

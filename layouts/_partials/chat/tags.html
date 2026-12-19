@@ -1,0 +1,3 @@
+  {{- range . }}
+  <a class="chip" href="{{ .Page.RelPermalink }}" data-panel="tags">{{ .Page.LinkTitle }} <small>{{ .Count }}</small></a>
+  {{- end }}

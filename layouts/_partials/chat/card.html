@@ -1,0 +1,13 @@
+{{- $cover := and .Params.chatCover (.Resources.Get .Params.chatCover) -}}
+<a href="{{ .RelPermalink }}" data-read class="attachment{{ if not $cover }} smallfile{{ end }}">
+  {{- with $cover }}
+    {{- $image := .Resize "816x webp q85" }}
+    <img class="landscape" src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="">
+  {{- else }}
+    <span class="stamp">{{ partial "chat/icon.html" "cup" }}</span>
+  {{- end }}
+  <span class="filetext">
+    <span><strong>{{ .Title }}</strong>{{ partial "chat/meta.html" . }}</span>
+    {{ partial "chat/icon.html" "right" }}
+  </span>
+</a>

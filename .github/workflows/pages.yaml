@@ -2,6 +2,7 @@ name: Build and deploy blog
 
 "on":
   push:
+    paths-ignore: ['drafts/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,6 +36,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hugo-bin"
           tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$RUNNER_TEMP/hugo-bin"
           echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
+      - name: Install Node for the writing studio
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build writing studio and check GitHub publishing
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
       - name: Build production site
         run: hugo --gc --minify --environment production
       - name: Check generated pages and local links
